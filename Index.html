@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digit Matches Analysis Tool</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            color: #7f8c8d;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+        
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .option-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .result-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .result-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .chart-container {
+            height: 200px;
+            margin-top: 15px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f2f2f2;
+            font-weight: 600;
+        }
+        
+        .frequency-bar {
+            height: 20px;
+            background-color: #3498db;
+            border-radius: 3px;
+            margin-top: 5px;
+        }
+        
+        .highlight {
+            background-color: #fffacd;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        
+        .export-btn {
+            background-color: #27ae60;
+        }
+        
+        .export-btn:hover {
+            background-color: #219653;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .options {
+                flex-direction: column;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Digit Matches Analysis Tool</h1>
+            <p class="description">Analyze patterns, frequencies, and relationships in numerical data. Identify digit sequences, repeated patterns, and statistical insights.</p>
+        </header>
+        
+        <section class="input-section">
+            <textarea id="numberInput" placeholder="Enter numbers to analyze (one per line or separated by commas, spaces, etc.)">1234
+5678
+1122
+3344
+1234
+9876
+5566
+7788
+1122
+3344</textarea>
+            
+            <div class="options">
+                <div class="option-group">
+                    <label for="analysisType">Analysis Type</label>
+                    <select id="analysisType">
+                        <option value="frequency">Digit Frequency</option>
+                        <option value="patterns">Pattern Matching</option>
+                        <option value="sequences">Sequence Detection</option>
+                        <option value="statistics">Statistical Analysis</option>
+                    </select>
+                </div>
+                
+                <div class="option-group">
+                    <label for="digitLength">Digit Length to Analyze</label>
+                    <select id="digitLength">
+                        <option value="all">All Digits</option>
+                        <option value="1">Single Digits</option>
+                        <option value="2">Two-digit Sequences</option>
+                        <option value="3">Three-digit Sequences</option>
+                        <option value="4">Four-digit Sequences</option>
+                    </select>
+                </div>
+                
+                <div class="option-group">
+                    <label for="minFrequency">Minimum Frequency</label>
+                    <input type="number" id="minFrequency" min="1" value="2">
+                </div>
+            </div>
+            
+            <button id="analyzeBtn">Analyze Digits</button>
+        </section>
+        
+        <section class="results" id="resultsSection">
+            <div class="results-header">
+                <h2>Analysis Results</h2>
+                <button class="export-btn" id="exportBtn">Export Results</button>
+            </div>
+            
+            <div class="results-grid">
+                <div class="result-card">
+                    <h3>Digit Frequency</h3>
+                    <div id="frequencyResults">
+                        <!-- Frequency results will be displayed here -->
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <h3>Pattern Matches</h3>
+                    <div id="patternResults">
+                        <!-- Pattern results will be displayed here -->
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <h3>Sequence Analysis</h3>
+                    <div id="sequenceResults">
+                        <!-- Sequence results will be displayed here -->
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <h3>Statistical Summary</h3>
+                    <div id="statisticalResults">
+                        <!-- Statistical results will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <p>Digit Matches Analysis Tool &copy; 2023 | For educational and analytical purposes</p>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('analyzeBtn').addEventListener('click', analyzeDigits);
+        document.getElementById('exportBtn').addEventListener('click', exportResults);
+
+        function analyzeDigits() {
+            const input = document.getElementById('numberInput').value;
+            const analysisType = document.getElementById('analysisType').value;
+            const digitLength = document.getElementById('digitLength').value;
+            const minFrequency = parseInt(document.getElementById('minFrequency').value);
+            
+            // Parse input numbers
+            const numbers = parseInput(input);
+            
+            if (numbers.length === 0) {
+                alert('Please enter valid numbers to analyze.');
+                return;
+            }
+            
+            // Perform analysis based on selected type
+            let results = {};
+            
+            switch(analysisType) {
+                case 'frequency':
+                    results = analyzeDigitFrequency(numbers, digitLength, minFrequency);
+                    break;
+                case 'patterns':
+                    results = analyzePatterns(numbers, digitLength, minFrequency);
+                    break;
+                case 'sequences':
+                    results = analyzeSequences(numbers, minFrequency);
+                    break;
+                case 'statistics':
+                    results = analyzeStatistics(numbers);
+                    break;
+            }
+            
+            // Display results
+            displayResults(results, analysisType);
+            
+            // Show results section
+            document.getElementById('resultsSection').style.display = 'block';
+        }
+        
+        function parseInput(input) {
+            // Remove non-digit characters except commas, dots, and spaces
+            const cleaned = input.replace(/[^\d\s,.-]/g, '');
+            
+            // Split by common separators
+            const numbers = cleaned.split(/[\s,]+/).filter(item => item.length > 0);
+            
+            return numbers;
+        }
+        
+        function analyzeDigitFrequency(numbers, digitLength, minFrequency) {
+            const frequencyMap = {};
+            const digitCounts = {};
+            
+            numbers.forEach(number => {
+                const digits = number.toString().split('');
+                
+                // Count individual digits
+                digits.forEach(digit => {
+                    digitCounts[digit] = (digitCounts[digit] || 0) + 1;
+                });
+                
+                // Count sequences based on selected length
+                if (digitLength === 'all' || digitLength === '1') {
+                    // Already counted individual digits
+                } else {
+                    const seqLength = parseInt(digitLength);
+                    for (let i = 0; i <= digits.length - seqLength; i++) {
+                        const sequence = digits.slice(i, i + seqLength).join('');
+                        frequencyMap[sequence] = (frequencyMap[sequence] || 0) + 1;
+                    }
+                }
+            });
+            
+            // Filter by minimum frequency
+            const filteredFrequency = {};
+            if (digitLength === 'all' || digitLength === '1') {
+                Object.keys(digitCounts).forEach(digit => {
+                    if (digitCounts[digit] >= minFrequency) {
+                        filteredFrequency[digit] = digitCounts[digit];
+                    }
+                });
+            } else {
+                Object.keys(frequencyMap).forEach(seq => {
+                    if (frequencyMap[seq] >= minFrequency) {
+                        filteredFrequency[seq] = frequencyMap[seq];
+                    }
+                });
+            }
+            
+            // Sort by frequency (descending)
+            const sorted = Object.entries(filteredFrequency)
+                .sort((a, b) => b[1] - a[1])
+                .reduce((obj, [key, value]) => {
+                    obj[key] = value;
+                    return obj;
+                }, {});
+            
+            return {
+                type: 'frequency',
+                data: sorted,
+                totalNumbers: numbers.length
+            };
+        }
+        
+        function analyzePatterns(numbers, digitLength, minFrequency) {
+            const patterns = {};
+            
+            numbers.forEach(number => {
+                const digits = number.toString().split('');
+                
+                if (digitLength === 'all') {
+                    // Look for repeated digits
+                    const digitMap = {};
+                    digits.forEach(digit => {
+                        digitMap[digit] = (digitMap[digit] || 0) + 1;
+                    });
+                    
+                    // Create pattern based on digit repetition
+                    const pattern = digits.map(d => digitMap[d] > 1 ? 'R' : 'U').join('');
+                    patterns[pattern] = (patterns[pattern] || 0) + 1;
+                } else {
+                    const seqLength = parseInt(digitLength);
+                    for (let i = 0; i <= digits.length - seqLength; i++) {
+                        const sequence = digits.slice(i, i + seqLength).join('');
+                        
+                        // Create a pattern representation (e.g., AABB, ABAB, etc.)
+                        const patternMap = {};
+                        let patternCode = '';
+                        let nextCode = 'A';
+                        
+                        sequence.split('').forEach(digit => {
+                            if (!patternMap[digit]) {
+                                patternMap[digit] = nextCode;
+                                nextCode = String.fromCharCode(nextCode.charCodeAt(0) + 1);
+                            }
+                            patternCode += patternMap[digit];
+                        });
+                        
+                        patterns[patternCode] = (patterns[patternCode] || 0) + 1;
+                    }
+                }
+            });
+            
+            // Filter by minimum frequency
+            const filteredPatterns = {};
+            Object.keys(patterns).forEach(pattern => {
+                if (patterns[pattern] >= minFrequency) {
+                    filteredPatterns[pattern] = patterns[pattern];
+                }
+            });
+            
+            // Sort by frequency (descending)
+            const sorted = Object.entries(filteredPatterns)
+                .sort((a, b) => b[1] - a[1])
+                .reduce((obj, [key, value]) => {
+                    obj[key] = value;
+                    return obj;
+                }, {});
+            
+            return {
+                type: 'patterns',
+                data: sorted,
+                totalNumbers: numbers.length
+            };
+        }
+        
+        function analyzeSequences(numbers, minFrequency) {
+            const sequences = {};
+            const ascending = {};
+            const descending = {};
+            
+            numbers.forEach(number => {
+                const digits = number.toString().split('').map(d => parseInt(d));
+                
+                // Check for ascending sequences
+                for (let length = 2; length <= digits.length; length++) {
+                    for (let i = 0; i <= digits.length - length; i++) {
+                        const seq = digits.slice(i, i + length);
+                        let isAscending = true;
+                        
+                        for (let j = 1; j < seq.length; j++) {
+                            if (seq[j] !== seq[j-1] + 1) {
+                                isAscending = false;
+                                break;
+                            }
+                        }
+                        
+                        if (isAscending) {
+                            const seqStr = seq.join('');
+                            ascending[seqStr] = (ascending[seqStr] || 0) + 1;
+                        }
+                    }
+                }
+                
+                // Check for descending sequences
+                for (let length = 2; length <= digits.length; length++) {
+                    for (let i = 0; i <= digits.length - length; i++) {
+                        const seq = digits.slice(i, i + length);
+                        let isDescending = true;
+                        
+                        for (let j = 1; j < seq.length; j++) {
+                            if (seq[j] !== seq[j-1] - 1) {
+                                isDescending = false;
+                                break;
+                            }
+                        }
+                        
+                        if (isDescending) {
+                            const seqStr = seq.join('');
+                            descending[seqStr] = (descending[seqStr] || 0) + 1;
+                        }
+                    }
+                }
+            });
+            
+            // Filter by minimum frequency
+            const filteredAscending = {};
+            Object.keys(ascending).forEach(seq => {
+                if (ascending[seq] >= minFrequency) {
+                    filteredAscending[seq] = ascending[seq];
+                }
+            });
+            
+            const filteredDescending = {};
+            Object.keys(descending).forEach(seq => {
+                if (descending[seq] >= minFrequency) {
+                    filteredDescending[seq] = descending[seq];
+                }
+            });
+            
+            return {
+                type: 'sequences',
+                ascending: filteredAscending,
+                descending: filteredDescending,
+                totalNumbers: numbers.length
+            };
+        }
+        
+        function analyzeStatistics(numbers) {
+            const numericValues = numbers.map(n => parseInt(n));
+            const digitCounts = numbers.map(n => n.toString().length);
+            
+            // Calculate basic statistics
+            const sum = numericValues.reduce((a, b) => a + b, 0);
+            const avg = sum / numericValues.length;
+            const min = Math.min(...numericValues);
+            const max = Math.max(...numericValues);
+            
+            // Calculate digit statistics
+            const totalDigits = numbers.join('').length;
+            const avgDigitsPerNumber = totalDigits / numbers.length;
+            
+            // Count even and odd numbers
+            const evenCount = numericValues.filter(n => n % 2 === 0).length;
+            const oddCount = numericValues.length - evenCount;
+            
+            return {
+                type: 'statistics',
+                totalNumbers: numbers.length,
+                totalDigits: totalDigits,
+                averageValue: avg.toFixed(2),
+                minValue: min,
+                maxValue: max,
+                evenNumbers: evenCount,
+                oddNumbers: oddCount,
+                avgDigitsPerNumber: avgDigitsPerNumber.toFixed(2)
+            };
+        }
+        
+        function displayResults(results, analysisType) {
+            // Clear previous results
+            document.getElementById('frequencyResults').innerHTML = '';
+            document.getElementById('patternResults').innerHTML = '';
+            document.getElementById('sequenceResults').innerHTML = '';
+            document.getElementById('statisticalResults').innerHTML = '';
+            
+            switch(analysisType) {
+                case 'frequency':
+                    displayFrequencyResults(results);
+                    break;
+                case 'patterns':
+                    displayPatternResults(results);
+                    break;
+                case 'sequences':
+                    displaySequenceResults(results);
+                    break;
+                case 'statistics':
+                    displayStatisticalResults(results);
+                    break;
+            }
+        }
+        
+        function displayFrequencyResults(results) {
+            const container = document.getElementById('frequencyResults');
+            const data = results.data;
+            
+            if (Object.keys(data).length === 0) {
+                container.innerHTML = '<p>No frequent digits found with the current settings.</p>';
+                return;
+            }
+            
+            let html = `<p>Analyzed ${results.totalNumbers} numbers</p>`;
+            html += '<table>';
+            html += '<tr><th>Digit/Sequence</th><th>Frequency</th><th>Percentage</th><th>Visual</th></tr>';
+            
+            const maxFrequency = Math.max(...Object.values(data));
+            
+            Object.keys(data).forEach(key => {
+                const frequency = data[key];
+                const percentage = ((frequency / results.totalNumbers) * 100).toFixed(1);
+                const barWidth = (frequency / maxFrequency) * 100;
+                
+                html += `<tr>
+                    <td>${key}</td>
+                    <td>${frequency}</td>
+                    <td>${percentage}%</td>
+                    <td><div class="frequency-bar" style="width: ${barWidth}%"></div></td>
+                </tr>`;
+            });
+            
+            html += '</table>';
+            container.innerHTML = html;
+        }
+        
+        function displayPatternResults(results) {
+            const container = document.getElementById('patternResults');
+            const data = results.data;
+            
+            if (Object.keys(data).length === 0) {
+                container.innerHTML = '<p>No patterns found with the current settings.</p>';
+                return;
+            }
+            
+            let html = `<p>Analyzed ${results.totalNumbers} numbers</p>`;
+            html += '<table>';
+            html += '<tr><th>Pattern</th><th>Frequency</th><th>Percentage</th></tr>';
+            
+            Object.keys(data).forEach(key => {
+                const frequency = data[key];
+                const percentage = ((frequency / results.totalNumbers) * 100).toFixed(1);
+                
+                html += `<tr>
+                    <td><span class="highlight">${key}</span></td>
+                    <td>${frequency}</td>
+                    <td>${percentage}%</td>
+                </tr>`;
+            });
+            
+            html += '</table>';
+            container.innerHTML = html;
+        }
+        
+        function displaySequenceResults(results) {
+            const container = document.getElementById('sequenceResults');
+            
+            let html = `<p>Analyzed ${results.totalNumbers} numbers</p>`;
+            
+            if (Object.keys(results.ascending).length > 0) {
+                html += '<h4>Ascending Sequences</h4><ul>';
+                Object.keys(results.ascending).forEach(seq => {
+                    html += `<li>${seq}: ${results.ascending[seq]} occurrences</li>`;
+                });
+                html += '</ul>';
+            } else {
+                html += '<p>No ascending sequences found.</p>';
+            }
+            
+            if (Object.keys(results.descending).length > 0) {
+                html += '<h4>Descending Sequences</h4><ul>';
+                Object.keys(results.descending).forEach(seq => {
+                    html += `<li>${seq}: ${results.descending[seq]} occurrences</li>`;
+                });
+                html += '</ul>';
+            } else {
+                html += '<p>No descending sequences found.</p>';
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        function displayStatisticalResults(results) {
+            const container = document.getElementById('statisticalResults');
+            
+            let html = `
+                <p><strong>Total Numbers:</strong> ${results.totalNumbers}</p>
+                <p><strong>Total Digits:</strong> ${results.totalDigits}</p>
+                <p><strong>Average Value:</strong> ${results.averageValue}</p>
+                <p><strong>Min Value:</strong> ${results.minValue}</p>
+                <p><strong>Max Value:</strong> ${results.maxValue}</p>
+                <p><strong>Even Numbers:</strong> ${results.evenNumbers} (${((results.evenNumbers / results.totalNumbers) * 100).toFixed(1)}%)</p>
+                <p><strong>Odd Numbers:</strong> ${results.oddNumbers} (${((results.oddNumbers / results.totalNumbers) * 100).toFixed(1)}%)</p>
+                <p><strong>Average Digits Per Number:</strong> ${results.avgDigitsPerNumber}</p>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        function exportResults() {
+            // In a real application, this would generate a CSV or PDF report
+            alert('Export functionality would be implemented here. In a real application, this would generate a CSV or PDF report of the analysis results.');
+        }
+    </script>
+</body>
+</html>
